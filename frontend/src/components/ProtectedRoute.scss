@@ -1,0 +1,112 @@
+// ProtectedRoute Component Styles
+.protected-route {
+  font-family: 'Mulish', sans-serif;
+  
+  &__loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+    flex-direction: column;
+    
+    &-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #007bff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 15px;
+    }
+    
+    &-text {
+      font-size: 18px;
+      color: #6c757d;
+      font-weight: 500;
+    }
+  }
+  
+  &__unauthorized {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    flex-direction: column;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    
+    &-icon {
+      font-size: 4rem;
+      color: #dc3545;
+      margin-bottom: 20px;
+    }
+    
+    &-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: #343a40;
+      margin-bottom: 10px;
+    }
+    
+    &-message {
+      font-size: 1.1rem;
+      color: #6c757d;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    
+    &-button {
+      font-family: 'Montserrat', sans-serif;
+      padding: 12px 24px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        background-color: #0056b3;
+        transform: translateY(-1px);
+        color: white;
+        text-decoration: none;
+      }
+    }
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .protected-route {
+    &__loading {
+      height: 150px;
+      
+      &-text {
+        font-size: 16px;
+      }
+    }
+    
+    &__unauthorized {
+      padding: 20px;
+      
+      &-title {
+        font-size: 1.5rem;
+      }
+      
+      &-message {
+        font-size: 1rem;
+      }
+      
+      &-button {
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+    }
+  }
+}
