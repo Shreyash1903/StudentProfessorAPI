@@ -31,13 +31,23 @@
     &:hover {
       transform: translateY(-2px);
     }
+
+    &.my-professor {
+      background: linear-gradient(135deg, #28a745, #1e7e34);
+      box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+      border: 2px solid #28a745;
+    }
     
     .professor-info {
-      h3 {
+      h3, h4 {
         font-family: 'Montserrat', sans-serif;
         margin-bottom: 10px;
         font-size: 1.3rem;
         font-weight: 600;
+      }
+
+      h4 {
+        font-size: 1.1rem;
       }
       
       p {
@@ -55,8 +65,26 @@
         font-weight: 500;
         border-radius: 12px;
         text-transform: uppercase;
+        margin-right: 8px;
+      }
+
+      .allotted-badge {
+        background-color: rgba(255, 255, 255, 0.9);
+        color: #28a745;
+        display: inline-block;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 12px;
+        text-transform: uppercase;
       }
     }
+  }
+
+  .professors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
   }
   
   .classmates-grid {
@@ -196,7 +224,7 @@
 
 @media (max-width: 768px) {
   .student-dashboard {
-    .classmates-grid {
+    .classmates-grid, .professors-grid {
       grid-template-columns: 1fr;
     }
     
@@ -204,7 +232,7 @@
       padding: 20px;
       
       .professor-info {
-        h3 {
+        h3, h4 {
           font-size: 1.1rem;
         }
       }

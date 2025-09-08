@@ -2,11 +2,17 @@ import React, { useState } from "react";
 import { studentAPI } from "../../services/api";
 import "./CreateStudentModal.scss";
 
-const CreateStudentModal = ({ professorId, onClose, onSuccess }) => {
+const CreateStudentModal = ({
+  professorId,
+  professors,
+  onClose,
+  onSuccess,
+}) => {
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     password: "",
+    professorId: professorId || "", // Use provided professorId or empty for selection
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -23,10 +29,11 @@ const CreateStudentModal = ({ professorId, onClose, onSuccess }) => {
     setLoading(true);
     setError("");
 
+    // Create student with professorId
     try {
       await studentAPI.create({
         ...formData,
-        professorId: professorId,
+        professorId: parseInt(formData.professorId), // Use professorId from form
       });
       onSuccess();
       onClose();
@@ -96,6 +103,28 @@ const CreateStudentModal = ({ professorId, onClose, onSuccess }) => {
                 className="form-input"
               />
             </div>
+
+            {/* Show professor selection if professors array is provided and no fixed professorId */}
+            {professors && !professorId && (
+              <div className="form-group">
+                <label htmlFor="professorId">Assign to Professor</label>
+                <select
+                  id="professorId"
+                  name="professorId"
+                  value={formData.professorId}
+                  onChange={handleChange}
+                  required
+                  className="form-input"
+                >
+                  <option value="">Select a Professor</option>
+                  {professors.map((professor) => (
+                    <option key={professor.id} value={professor.id}>
+                      {professor.fullName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="modal-actions">
               <button

@@ -1,0 +1,548 @@
+// AdminDashboard Component Styles
+.admin-dashboard {
+  font-family: 'Mulish', sans-serif;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  .dashboard-header {
+    margin-bottom: 30px;
+    text-align: center;
+    
+    h1 {
+      font-family: 'Montserrat', sans-serif;
+      color: #343a40;
+      margin-bottom: 10px;
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+    
+    p {
+      color: #6c757d;
+      font-size: 1.1rem;
+    }
+  }
+
+  .dashboard-tabs {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #e9ecef;
+    
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #6c757d;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-bottom: 3px solid transparent;
+      
+      &:hover {
+        color: #007bff;
+        background-color: #f8f9fa;
+      }
+      
+      &.active {
+        color: #007bff;
+        border-bottom-color: #007bff;
+        background-color: #f8f9fa;
+      }
+    }
+  }
+
+  .dashboard-content {
+    min-height: 400px;
+  }
+
+  // Overview Section
+  .overview-section {
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      transition: transform 0.3s ease;
+      
+      &:hover {
+        transform: translateY(-2px);
+      }
+
+      &.professors-stat {
+        border-left: 4px solid #007bff;
+      }
+
+      &.students-stat {
+        border-left: 4px solid #28a745;
+      }
+
+      &.active-stat {
+        border-left: 4px solid #ffc107;
+      }
+      
+      .stat-icon {
+        font-size: 3rem;
+        margin-right: 20px;
+      }
+      
+      .stat-info {
+        h3 {
+          font-family: 'Montserrat', sans-serif;
+          font-size: 2rem;
+          font-weight: 700;
+          color: #343a40;
+          margin: 0 0 5px 0;
+        }
+        
+        p {
+          color: #6c757d;
+          font-size: 1rem;
+          margin: 0;
+        }
+      }
+    }
+
+    .quick-actions {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      
+      h3 {
+        font-family: 'Montserrat', sans-serif;
+        color: #343a40;
+        margin-bottom: 20px;
+        font-size: 1.3rem;
+        font-weight: 600;
+      }
+      
+      .action-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+      
+      .action-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        
+        &.primary {
+          background-color: #007bff;
+          color: white;
+          
+          &:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+          }
+        }
+        
+        &.secondary {
+          background-color: #f8f9fa;
+          color: #343a40;
+          border: 1px solid #dee2e6;
+          
+          &:hover {
+            background-color: #e9ecef;
+            transform: translateY(-1px);
+          }
+        }
+        
+        .btn-icon {
+          font-size: 1.1rem;
+        }
+      }
+    }
+  }
+
+  // Professors Section
+  .professors-section, .students-section {
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      
+      h3 {
+        font-family: 'Montserrat', sans-serif;
+        color: #343a40;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+      }
+      
+      .add-professor-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        
+        &:hover {
+          background-color: #0056b3;
+          transform: translateY(-1px);
+        }
+      }
+    }
+
+    .professors-grid, .students-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .professor-card {
+      background: white;
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        border-color: #007bff;
+      }
+      
+      &.selected {
+        border-color: #007bff;
+        background-color: #f8f9fa;
+        box-shadow: 0 8px 25px rgba(0, 123, 255, 0.2);
+      }
+      
+      .professor-info {
+        h4 {
+          font-family: 'Montserrat', sans-serif;
+          color: #343a40;
+          margin-bottom: 8px;
+          font-size: 1.1rem;
+          font-weight: 600;
+        }
+        
+        p {
+          color: #6c757d;
+          margin-bottom: 10px;
+          font-size: 0.9rem;
+        }
+        
+        .role-badge {
+          display: inline-block;
+          padding: 4px 8px;
+          font-size: 0.75rem;
+          font-weight: 500;
+          color: white;
+          background-color: #007bff;
+          border-radius: 12px;
+          text-transform: uppercase;
+          margin-bottom: 8px;
+        }
+        
+        .student-count {
+          color: #28a745;
+          font-size: 0.85rem;
+          font-weight: 500;
+        }
+      }
+      
+      .card-action {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e9ecef;
+        
+        .view-details {
+          color: #007bff;
+          font-size: 0.85rem;
+          font-weight: 500;
+        }
+      }
+    }
+
+    .student-card {
+      background: white;
+      border: 1px solid #e9ecef;
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border-color: #28a745;
+      }
+      
+      .student-info {
+        h4, h5 {
+          font-family: 'Montserrat', sans-serif;
+          color: #343a40;
+          margin-bottom: 8px;
+          font-size: 1.1rem;
+          font-weight: 600;
+        }
+
+        h5 {
+          font-size: 1rem;
+        }
+        
+        p {
+          color: #6c757d;
+          margin-bottom: 10px;
+          font-size: 0.9rem;
+        }
+        
+        .role-badge {
+          display: inline-block;
+          padding: 4px 8px;
+          font-size: 0.75rem;
+          font-weight: 500;
+          color: white;
+          border-radius: 12px;
+          text-transform: uppercase;
+          margin-bottom: 8px;
+          
+          &.student {
+            background-color: #28a745;
+          }
+        }
+        
+        .assigned-professor {
+          margin-top: 10px;
+          padding-top: 10px;
+          border-top: 1px solid #e9ecef;
+          
+          .professor-label {
+            color: #6c757d;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-right: 5px;
+          }
+          
+          .professor-name {
+            color: #007bff;
+            font-size: 0.85rem;
+            font-weight: 500;
+          }
+        }
+      }
+    }
+
+    .professor-details {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      margin-top: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      border: 1px solid #007bff;
+      
+      h4 {
+        font-family: 'Montserrat', sans-serif;
+        color: #007bff;
+        margin-bottom: 20px;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6c757d;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 2px dashed #dee2e6;
+    
+    p {
+      font-size: 1rem;
+      margin: 0;
+    }
+    
+    &::before {
+      content: "📋";
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 15px;
+    }
+  }
+
+  .error-message {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #f5c6cb;
+    font-size: 14px;
+  }
+
+  .loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 300px;
+    font-size: 18px;
+    color: #6c757d;
+    
+    &::before {
+      content: "";
+      width: 30px;
+      height: 30px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #007bff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 15px;
+    }
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .admin-dashboard {
+    padding: 15px;
+    
+    .dashboard-header {
+      h1 {
+        font-size: 2rem;
+      }
+    }
+    
+    .dashboard-tabs {
+      .tab-btn {
+        padding: 10px 16px;
+        font-size: 0.9rem;
+      }
+    }
+    
+    .overview-section {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .quick-actions {
+        padding: 20px;
+        
+        .action-buttons {
+          flex-direction: column;
+        }
+        
+        .action-btn {
+          justify-content: center;
+        }
+      }
+    }
+    
+    .professors-section, .students-section {
+      .section-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+        
+        .add-professor-btn {
+          justify-content: center;
+        }
+      }
+      
+      .professors-grid, .students-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+}
+
+// Action buttons styles
+.card-actions, .student-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  
+  .delete-btn, .transfer-btn {
+    background: none;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 50%;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      background-color: #f8f9fa;
+      transform: scale(1.1);
+    }
+  }
+  
+  .delete-btn:hover {
+    background-color: #ffebee;
+    color: #d32f2f;
+  }
+  
+  .transfer-btn:hover {
+    background-color: #e3f2fd;
+    color: #1976d2;
+  }
+}
+
+.details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  
+  h4 {
+    margin: 0;
+  }
+  
+  .add-student-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.3s ease;
+    
+    &:hover {
+      background-color: #218838;
+    }
+    
+    .btn-icon {
+      font-size: 14px;
+    }
+  }
+}

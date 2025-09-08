@@ -65,6 +65,10 @@ export const professorAPI = {
   getStudents: (id) => api.get(`/Professor/${id}/students`),
   create: (professorData) => api.post("/Professor", professorData),
   delete: (id) => api.delete(`/Professor/${id}`),
+
+  // Admin endpoints
+  getDashboardStats: () => api.get("/Professor/admin/dashboard-stats"),
+  getAllUsers: () => api.get("/Professor/admin/all-users"),
 };
 
 // Student API
@@ -76,6 +80,23 @@ export const studentAPI = {
     api.put(
       `/Student/transfer?studentId=${studentId}&newProfessorId=${newProfessorId}`
     ),
+};
+
+// Admin API - Uses existing Professor and Student APIs
+export const adminAPI = {
+  getDashboardStats: () => professorAPI.getDashboardStats(),
+  getAllUsers: () => professorAPI.getAllUsers(),
+
+  // Professor management
+  createProfessor: (professorData) => professorAPI.create(professorData),
+  deleteProfessor: (id) => professorAPI.delete(id),
+  getProfessorDetails: (id) => professorAPI.getStudents(id),
+
+  // Student management
+  createStudent: (studentData) => studentAPI.create(studentData),
+  deleteStudent: (id) => studentAPI.delete(id),
+  transferStudent: (studentId, newProfessorId) =>
+    studentAPI.transfer(studentId, newProfessorId),
 };
 
 export default api;

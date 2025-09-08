@@ -19,9 +19,10 @@ const ProfessorDashboard = () => {
     try {
       setLoading(true);
 
+      // Fetch two things at the same time:
       const [myStudentsRes, professorsRes] = await Promise.all([
-        professorAPI.getStudents(user.id),
-        professorAPI.getAll(),
+        professorAPI.getStudents(user.id), // Fetches all students assigned to the currently logged-in professor
+        professorAPI.getAll(), // Fetches all professors from the backend.
       ]);
 
       setStudents(myStudentsRes.data.students || []);
@@ -41,8 +42,8 @@ const ProfessorDashboard = () => {
   const handleDeleteStudent = async (studentId) => {
     if (window.confirm("Are you sure you want to delete this student ?")) {
       try {
-        await studentAPI.delete(studentId);
-        fetchData();
+        await studentAPI.delete(studentId); // Deletes a specific student by ID from the backend.
+        fetchData(); // Refresh data after deletion
       } catch (err) {
         setError("Failed to delete student");
       }

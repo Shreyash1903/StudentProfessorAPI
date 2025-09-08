@@ -6,6 +6,7 @@ import "./StudentDashboard.scss";
 const StudentDashboard = () => {
   const { user } = useAuth();
   const [professor, setProfessor] = useState(null);
+  const [allProfessors, setAllProfessors] = useState([]);
   const [classmates, setClassmates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -13,6 +14,12 @@ const StudentDashboard = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
+
+      // Fetch all professors
+      const allProfessorsRes = await professorAPI.getAll();
+      setAllProfessors(allProfessorsRes.data); // Stores the response in allProfessors state
+
+      // Fetch current student's professor details and classmates
       if (user.professorId) {
         const professorRes = await professorAPI.getStudents(user.professorId);
         setProfessor({
@@ -58,6 +65,35 @@ const StudentDashboard = () => {
         ) : (
           <div className="empty-state">
             <p>No professor assigned yet.</p>
+          </div>
+        )}
+      </div>
+
+      <div className="dashboard-section">
+        <h2>All Professors ({allProfessors.length})</h2>
+        {allProfessors.length === 0 ? (
+          <div className="empty-state">
+            <p>No professors available.</p>
+          </div>
+        ) : (
+          <div className="professors-grid">
+            {allProfessors.map((prof) => (
+              <div
+                key={prof.id}
+                className={`professor-card ${
+                  prof.id === user.professorId ? "my-professor" : ""
+                }`}
+              >
+                <div className="professor-info">
+                  <h4>{prof.fullName}</h4>
+                  <p>{prof.email}</p>
+                  <span className="role-badge">{prof.role}</span>
+                  {prof.id === user.professorId && (
+                    <span className="allotted-badge">My Professor</span>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>

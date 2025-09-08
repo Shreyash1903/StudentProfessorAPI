@@ -23,17 +23,19 @@ const Header = () => {
           {isAuthenticated ? (
             <div className="header__user-section">
               <span className="header__user-info">
-                Welcome, {user?.fullName} ({user?.role})
+                Welcome , {user?.fullName} ({user?.role})
               </span>
+              {user?.role === "Admin" && (
+                <Link to="/admin" className="header__admin-link">
+                  Admin Panel
+                </Link>
+              )}
               <button onClick={handleLogout} className="header__logout-btn">
                 Logout
               </button>
             </div>
           ) : (
             <div className="header__auth-links">
-              <Link to="/api-test" className="header__link">
-                API Test
-              </Link>
               <Link to="/login" className="header__link">
                 Login
               </Link>

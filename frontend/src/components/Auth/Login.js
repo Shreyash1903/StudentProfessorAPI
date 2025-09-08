@@ -28,14 +28,14 @@ const Login = () => {
     setError("");
 
     try {
-      console.log("Attempting to login with:", formData.email);
+      console.log("Attempting to login with :", formData.email);
       const response = await authAPI.login(formData);
       const { token, user } = response.data;
 
       login(user, token);
       navigate("/dashboard");
     } catch (err) {
-      console.error("Login error:", err);
+      console.error("Login error :", err);
 
       let errorMessage = "Login failed. Please try again.";
 
@@ -103,7 +103,7 @@ const Login = () => {
 
         <div className="auth-footer">
           <p>
-            Don't have an account? <Link to="/register">Register here</Link>
+            Don't have an account ? <Link to="/register">Register here</Link>
           </p>
         </div>
       </div>

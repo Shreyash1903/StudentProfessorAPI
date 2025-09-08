@@ -27,7 +27,8 @@ const TransferStudentModal = ({
 
     setLoading(true);
     setError("");
-
+ 
+    // Transfer student to selected professor
     try {
       await studentAPI.transfer(student.id, parseInt(selectedProfessorId));
       onSuccess();
@@ -58,8 +59,7 @@ const TransferStudentModal = ({
 
           <div className="modal-content">
             <p>
-              Transfer <strong>{student.fullName}</strong> to another professor
-              :
+              Transfer <strong>{student.fullName}</strong> to another professor :
             </p>
 
             <form onSubmit={handleSubmit} className="modal-form">

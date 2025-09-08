@@ -31,7 +31,7 @@ const Register = () => {
 
     try {
       await authAPI.register(formData);
-      setSuccess("Registration successful! You can now login.");
+      setSuccess("Registration Successful ! You can now login.");
       setTimeout(() => {
         navigate("/login");
       }, 2000);
@@ -112,7 +112,7 @@ const Register = () => {
 
         <div className="auth-footer">
           <p>
-            Already have an account? <Link to="/login">Login here</Link>
+            Already have an account ? <Link to="/login">Login here</Link>
           </p>
         </div>
       </div>

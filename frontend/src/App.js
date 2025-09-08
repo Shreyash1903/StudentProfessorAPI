@@ -5,7 +5,7 @@ import Header from "./components/Header";
 import Login from "./components/Auth/Login";
 import Register from "./components/Auth/Register";
 import Dashboard from "./components/Dashboard/Dashboard";
-import ApiTest from "./components/ApiTest";
+import AdminDashboard from "./components/Dashboard/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import "./styles/App.scss";
 
@@ -19,7 +19,6 @@ function App() {
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
-              <Route path="/api-test" element={<ApiTest />} />
               <Route
                 path="/"
                 element={
@@ -33,6 +32,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <Dashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute>
+                    <AdminDashboard />
                   </ProtectedRoute>
                 }
               />

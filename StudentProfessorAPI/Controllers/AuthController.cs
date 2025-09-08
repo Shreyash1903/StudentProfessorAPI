@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StudentProfessorAPI.Data;
 using StudentProfessorAPI.Models;
@@ -7,31 +8,34 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
-namespace StudentProfessorAPI.Controllers
+namespace StudentProfessorAPI.Controllers // Logical grouping of related controller classes
 {
+    // URL: /api/Auth
+    // Handles user registration and login
     [Route("api/[controller]")]
     [ApiController]
-    public class AuthController : ControllerBase
+    public class AuthController : ControllerBase // Base class for API controllers
     {
-        private readonly AppDbContext dbContext;
-        private readonly IConfiguration config;
+        private readonly AppDbContext dbContext; // Injected EF Core context to talk to the database
+        private readonly IConfiguration config; // Injected config for JWT settings
 
+        // Constructor injection
         public AuthController(AppDbContext dbContext, IConfiguration config)
         {
-            this.dbContext = dbContext;
+            this.dbContext = dbContext;  // store dependencies for use in actions
             this.config = config;
         }
 
         // POST: api/Auth/Register
-        [HttpPost("register")]
-        public IActionResult Register([FromBody] RegisterRequest request)
+        [HttpPost("register")] // Matches POST /api/Auth/register
+        public async Task<IActionResult> Register([FromBody] RegisterRequest request)
         {
-            try
+            try        // Catch unexpected errors and return 500
             {
                 // Check if the model state is valid
                 if (!ModelState.IsValid)
                 {
-                    return BadRequest(ModelState);
+                    return BadRequest(ModelState); // Return 400 with validation errors
                 }
 
                 // Validate required fields
@@ -49,16 +53,16 @@ namespace StudentProfessorAPI.Controllers
                     return BadRequest("Role must be either 'Student' or 'Professor'.");
                 }
 
-                var email = request.Email.Trim().ToLower();
+                var email = request.Email.Trim().ToLower(); // Normalize email for uniqueness.
 
                 // Check if user already exists in either table
-                var professorExists = dbContext.Professors.Any(p => p.Email == email);
-                var studentExists = dbContext.Students.Any(s => s.Email == email);
+                var professorExists = await dbContext.Professors.AnyAsync(p => p.Email == email);
+                var studentExists = await dbContext.Students.AnyAsync(s => s.Email == email);
 
                 if (professorExists || studentExists)
                     return BadRequest("User already exists.");
 
-                if (request.Role == "Professor")
+                if (request.Role == "Professor") // Branch based on role
                 {
                     var professor = new Professor
                     {
@@ -68,10 +72,11 @@ namespace StudentProfessorAPI.Controllers
                         Role = "Professor"
                     };
                     dbContext.Professors.Add(professor);
-                    dbContext.SaveChanges();
+                    await dbContext.SaveChangesAsync();
 
-                    return Ok(new { 
-                        message = "Professor registered successfully.", 
+                    return Ok(new
+                    {    // 200 response with newly created id/role
+                        message = "Professor registered successfully.",
                         id = professor.Id,
                         role = "Professor"
                     });
@@ -79,7 +84,7 @@ namespace StudentProfessorAPI.Controllers
                 else // Student
                 {
                     // Get the first professor or create a default one
-                    var firstProfessor = dbContext.Professors.FirstOrDefault();
+                    var firstProfessor = await dbContext.Professors.FirstOrDefaultAsync();
                     if (firstProfessor == null)
                     {
                         // Create a default professor first
@@ -91,7 +96,7 @@ namespace StudentProfessorAPI.Controllers
                             Role = "Professor"
                         };
                         dbContext.Professors.Add(defaultProfessor);
-                        dbContext.SaveChanges();
+                        await dbContext.SaveChangesAsync();
                         firstProfessor = defaultProfessor;
                     }
 
@@ -101,13 +106,14 @@ namespace StudentProfessorAPI.Controllers
                         Email = email,
                         PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
                         Role = "Student",
-                        ProfessorId = firstProfessor.Id
+                        ProfessorId = firstProfessor.Id // Assign a professor
                     };
                     dbContext.Students.Add(student);
-                    dbContext.SaveChanges();
+                    await dbContext.SaveChangesAsync();
 
-                    return Ok(new { 
-                        message = "Student registered successfully.", 
+                    return Ok(new
+                    {  // respond with id/role and assigned professor
+                        message = "Student registered successfully.",
                         id = student.Id,
                         role = "Student",
                         professorId = student.ProfessorId
@@ -116,13 +122,13 @@ namespace StudentProfessorAPI.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                return StatusCode(500, $"Internal server error : {ex.Message}");
             }
         }
 
         // POST: api/Auth/Login
-        [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequest request)
+        [HttpPost("login")] // Matches POST /api/Auth/login
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             try
             {
@@ -134,8 +140,25 @@ namespace StudentProfessorAPI.Controllers
 
                 var email = request.Email.Trim().ToLower();
 
-                // Check in Professor table first
-                var professor = dbContext.Professors.FirstOrDefault(p => p.Email == email);
+                // Hardcoded Admin Check
+                if (email == "admin@admin.com" && request.Password == "admin123")
+                {
+                    var token = GenerateJwtToken("0", "admin@admin.com", "Admin");
+                    return Ok(new
+                    {
+                        token = token,
+                        user = new
+                        {
+                            id = 0,
+                            fullName = "System Administrator",
+                            email = "admin@admin.com",
+                            role = "Admin"
+                        }
+                    });
+                }
+
+                // Check in Professor table
+                var professor = await dbContext.Professors.FirstOrDefaultAsync(p => p.Email == email);
                 if (professor != null && BCrypt.Net.BCrypt.Verify(request.Password, professor.PasswordHash))
                 {
                     var token = GenerateJwtToken(professor.Id.ToString(), professor.Email, professor.Role);
@@ -153,7 +176,7 @@ namespace StudentProfessorAPI.Controllers
                 }
 
                 // Check in Student table
-                var student = dbContext.Students.FirstOrDefault(s => s.Email == email);
+                var student = await dbContext.Students.FirstOrDefaultAsync(s => s.Email == email);
                 if (student != null && BCrypt.Net.BCrypt.Verify(request.Password, student.PasswordHash))
                 {
                     var token = GenerateJwtToken(student.Id.ToString(), student.Email, student.Role);
@@ -171,15 +194,15 @@ namespace StudentProfessorAPI.Controllers
                     });
                 }
 
-                return Unauthorized("Invalid credentials.");
+                return Unauthorized("Invalid Credentials."); // 401 when email/pass wrong
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                return StatusCode(500, $"Internal server error : {ex.Message}");
             }
         }
 
-        private string GenerateJwtToken(string userId, string email, string role)
+        private string GenerateJwtToken(string userId, string email, string role) // Helper to create JWT
         {
             var claims = new[]
             {
@@ -188,9 +211,9 @@ namespace StudentProfessorAPI.Controllers
                 new Claim(ClaimTypes.Role, role)
             };
 
-            var jwtKey = config["Jwt:Key"];
+            var jwtKey = config["Jwt:Key"]; // Read secret key from configuration
             if (string.IsNullOrEmpty(jwtKey) || Encoding.UTF8.GetBytes(jwtKey).Length < 32)
-                throw new InvalidOperationException("JWT configuration error: Key must be at least 32 characters long.");
+                throw new InvalidOperationException("JWT configuration error : Key must be at least 32 characters long.");
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

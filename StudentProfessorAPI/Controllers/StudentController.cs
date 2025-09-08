@@ -1,11 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using StudentProfessorAPI.Data;
-using StudentProfessorAPI.Models.Domain;
+﻿using Microsoft.AspNetCore.Authorization;  // Role-based protection
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;       // For async methods
+using StudentProfessorAPI.Data;            // AppDbContext
+using StudentProfessorAPI.Models.Domain;   // Student entity
 
 namespace StudentProfessorAPI.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
+    // URL : /api/Student
+    [Route("api/[controller]")]            // Base route => "Student"
+    [ApiController]                        // API conveniences
+    // [Authorize]                            // Require authentication for all actions - TEMPORARILY DISABLED
     public class StudentController : ControllerBase
     {
         private readonly AppDbContext dbContext;
@@ -15,26 +19,27 @@ namespace StudentProfessorAPI.Controllers
             this.dbContext = dbContext;
         }
 
-        // Create a Student
-        [HttpPost]
-        public IActionResult Create([FromBody] CreateStudentRequest request)
+        // Create a Student - Only Professors and Admins can create students
+        [HttpPost]   // POST /api/Student
+        [Authorize(Roles = "Professor,Admin")] // Professors and Admins may create students
+        public async Task<IActionResult> Create([FromBody] CreateStudentRequest request)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(request?.FullName) || 
+                if (string.IsNullOrWhiteSpace(request?.FullName) ||
                     string.IsNullOrWhiteSpace(request?.Email) ||
                     string.IsNullOrWhiteSpace(request?.Password))
                 {
                     return BadRequest("FullName, Email, and Password are required.");
                 }
 
-                var professor = dbContext.Professors.Find(request.ProfessorId);
+                var professor = await dbContext.Professors.FindAsync(request.ProfessorId);
                 if (professor == null) return NotFound("Professor not found.");
 
                 // Check if email already exists
-                var emailExists = dbContext.Students.Any(s => s.Email == request.Email.Trim().ToLower()) ||
-                                 dbContext.Professors.Any(p => p.Email == request.Email.Trim().ToLower());
-                
+                var emailExists = await dbContext.Students.AnyAsync(s => s.Email == request.Email.Trim().ToLower()) ||
+                                 await dbContext.Professors.AnyAsync(p => p.Email == request.Email.Trim().ToLower());
+
                 if (emailExists)
                     return BadRequest("Email already exists.");
 
@@ -48,7 +53,7 @@ namespace StudentProfessorAPI.Controllers
                 };
 
                 dbContext.Students.Add(student);
-                dbContext.SaveChanges();
+                await dbContext.SaveChangesAsync();
 
                 return Ok(new
                 {
@@ -67,11 +72,11 @@ namespace StudentProfessorAPI.Controllers
 
         // Get all students
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll()
         {
             try
             {
-                var students = dbContext.Students
+                var students = await dbContext.Students
                     .Select(s => new
                     {
                         s.Id,
@@ -80,7 +85,7 @@ namespace StudentProfessorAPI.Controllers
                         s.Role,
                         s.ProfessorId
                     })
-                    .ToList();
+                    .ToListAsync();
 
                 return Ok(students);
             }
@@ -90,36 +95,38 @@ namespace StudentProfessorAPI.Controllers
             }
         }
 
-        // Delete a Student
+        // Delete a Student - Only Professors and Admins can delete students
         [HttpDelete("{id:int}")]
-        public IActionResult Delete(int id)
+        [Authorize(Roles = "Professor,Admin")]
+        public async Task<IActionResult> Delete(int id)
         {
-            var student = dbContext.Students.Find(id);
+            var student = await dbContext.Students.FindAsync(id);
             if (student == null) return NotFound();
 
             dbContext.Students.Remove(student);
-            dbContext.SaveChanges();
+            await dbContext.SaveChangesAsync();
             return Ok("Student deleted.");
         }
 
-        // Transfer a Student to another Professor
-        [HttpPut("transfer")]
-        public IActionResult Transfer(int studentId, int newProfessorId)
+        // Transfer a Student to another Professor - Only Professors and Admins can transfer students
+        [HttpPut("transfer")]   // PUT /api/Student/transfer?studentId=...&newProfessorId=...
+        [Authorize(Roles = "Professor,Admin")]
+        public async Task<IActionResult> Transfer(int studentId, int newProfessorId)
         {
-            var student = dbContext.Students.Find(studentId);
+            var student = await dbContext.Students.FindAsync(studentId);
             if (student == null) return NotFound("Student not found.");
 
-            var professor = dbContext.Professors.Find(newProfessorId);
+            var professor = await dbContext.Professors.FindAsync(newProfessorId);
             if (professor == null) return NotFound("Professor not found.");
 
             student.ProfessorId = newProfessorId;
-            dbContext.SaveChanges();
+            await dbContext.SaveChangesAsync();
 
-            return Ok("Student transferred.");
+            return Ok("Student Transferred.");
         }
     }
 
-    public class CreateStudentRequest
+    public class CreateStudentRequest       // DTO to create a student
     {
         public string FullName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
